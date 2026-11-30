@@ -18,3 +18,21 @@ navigation?.querySelectorAll("a").forEach((link) => {
 
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
+
+// Reveal content as it enters the viewport. Keep everything visible when motion is reduced.
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduceMotion && "IntersectionObserver" in window) {
+  const revealTargets = document.querySelectorAll(
+    ".section-heading, .work-card, .work-note, .section-grid, .principle, .contact-section"
+  );
+  revealTargets.forEach((element) => element.classList.add("reveal"));
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        currentObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.14, rootMargin: "0px 0px -35px 0px" });
+  revealTargets.forEach((element) => observer.observe(element));
+}
